@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Post Proyek - SkillMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .post-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .post-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+        }
+        .post-card h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .post-card .subtitle {
+            color: #64748B;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+    NAVBAR
+    ========================================== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">🚀 SkillMatch</a>
+            <div class="nav-links">
+                <a href="proyek.html">📋 Proyek</a>
+                <?php
+                session_start();
+                if (isset($_SESSION['user_id'])) {
+                    if ($_SESSION['role'] === 'freelancer') {
+                        echo '<a href="dashboard.html" class="btn-outline">👤 Dashboard</a>';
+                    } else {
+                        echo '<a href="dashboard_owner.html" class="btn-outline">👤 Dashboard</a>';
+                    }
+                    echo '<a href="php/logout.php" class="btn-danger" style="padding:8px 16px;font-size:13px;">Logout</a>';
+                } else {
+                    echo '<a href="login.html" class="btn-outline">🔐 Masuk</a>';
+                    echo '<a href="register.html" class="btn-primary">📝 Daftar</a>';
+                }
+                ?>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+    FORM POST PROYEK
+    ========================================== -->
+    <div class="post-container">
+        <div class="post-card">
+            <h1>➕ Post Proyek Baru</h1>
+            <p class="subtitle">Isi detail proyek untuk menemukan freelancer terbaik.</p>
+
+            <!-- ===== TAMPILKAN ERROR ===== -->
+            <?php
+            if (isset($_SESSION['post_errors'])) {
+                echo '<div style="background:#FEE2E2;color:#DC2626;padding:12px;border-radius:12px;margin-bottom:16px;font-weight:600;">';
+                foreach ($_SESSION['post_errors'] as $error) {
+                    echo '❌ ' . htmlspecialchars($error) . '<br />';
+                }
+                echo '</div>';
+                unset($_SESSION['post_errors']);
+            }
+            $data = $_SESSION['post_data'] ?? [];
+            unset($_SESSION['post_data']);
+            ?>
+
+            <!-- ===== FORM ===== -->
+            <form action="php/post_proyek.php" method="POST" id="postForm">
+                <div class="form-group">
+                    <label for="judul">📝 Judul Proyek</label>
+                    <input type="text" id="judul" name="judul" placeholder="Contoh: Buat Website Toko Online" value="<?php echo htmlspecialchars($data['judul'] ?? ''); ?>" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="kategori">📂 Kategori</label>
+                    <select id="kategori" name="kategori" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Web Development" <?php echo (($data['kategori'] ?? '') === 'Web Development') ? 'selected' : ''; ?>>Web Development</option>
+                        <option value="Mobile Development" <?php echo (($data['kategori'] ?? '') === 'Mobile Development') ? 'selected' : ''; ?>>Mobile Development</option>
+                        <option value="Design" <?php echo (($data['kategori'] ?? '') === 'Design') ? 'selected' : ''; ?>>Design</option>
+                        <option value="Writing" <?php echo (($data['kategori'] ?? '') === 'Writing') ? 'selected' : ''; ?>>Writing / Content</option>
+                        <option value="Marketing" <?php echo (($data['kategori'] ?? '') === 'Marketing') ? 'selected' : ''; ?>>Marketing</option>
+                        <option value="Data Science" <?php echo (($data['kategori'] ?? '') === 'Data Science') ? 'selected' : ''; ?>>Data Science</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">📄 Deskripsi Proyek</label>
+                    <textarea id="deskripsi" name="deskripsi" placeholder="Jelaskan detail proyek, apa yang perlu dikerjakan, dan persyaratan..." required><?php echo htmlspecialchars($data['deskripsi'] ?? ''); ?></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget">💰 Budget (Rp)</label>
+                    <input type="number" id="budget" name="budget" placeholder="Contoh: 5000000" value="<?php echo htmlspecialchars($data['budget'] ?? ''); ?>" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="deadline">📅 Deadline</label>
+                    <input type="date" id="deadline" name="deadline" value="<?php echo htmlspecialchars($data['deadline'] ?? ''); ?>" required />
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">🚀 Posting Proyek</button>
+            </form>
+
+            <div style="margin-top:16px;text-align:center;">
+                <a href="dashboard_owner.html" style="color:#64748B;text-decoration:none;">← Kembali ke Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

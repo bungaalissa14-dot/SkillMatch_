@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Owner - SkillMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, #2563EB, #7C3AED);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+        }
+        .welcome-banner h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .welcome-banner p {
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .btn-post {
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <?php
+    session_start();
+    if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'project_owner') {
+        header("Location: login.html");
+        exit;
+    }
+    $user_name = $_SESSION['user_name'] ?? 'Project Owner';
+    ?>
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="dashboard-container">
+
+        <!-- ===== SIDEBAR ===== -->
+        <div class="sidebar">
+            <h3>Menu</h3>
+            <a href="dashboard_owner.html" class="active">🏠 Dashboard</a>
+            <a href="post_proyek.html">➕ Post Proyek</a>
+            <a href="proyek.html">📋 Proyek Saya</a>
+            <a href="transaksi.html">💰 Transaksi</a>
+            <a href="ulasan.html">⭐ Ulasan</a>
+            <a href="php/logout.php" style="color:#EF4444;margin-top:20px;border-top:1px solid #E2E8F0;padding-top:16px;">🚪 Logout</a>
+        </div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <div class="main-content">
+
+            <div class="welcome-banner">
+                <h1>👋 Selamat datang, <?php echo htmlspecialchars($user_name); ?>!</h1>
+                <p>Kelola proyek dan temukan talenta terbaik.</p>
+            </div>
+
+            <!-- ===== STATISTIK ===== -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number" id="totalProyek">3</div>
+                    <div class="label">📋 Total Proyek</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="proyekAktif">2</div>
+                    <div class="label">🔄 Proyek Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="totalPelamar">5</div>
+                    <div class="label">👥 Total Pelamar</div>
+                </div>
+            </div>
+
+            <!-- ===== TOMBOL POST PROYEK ===== -->
+            <div class="btn-post">
+                <a href="post_proyek.html" class="btn-primary">➕ Buat Proyek Baru</a>
+            </div>
+
+            <!-- ===== DAFTAR PROYEK SAYA ===== -->
+            <h2 style="margin-top:32px;font-size:20px;font-weight:700;">📋 Proyek Saya</h2>
+            <div class="proyek-grid" id="proyekSaya">
+                <p style="color:#64748B;">Memuat proyek...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+    SCRIPT LOAD PROYEK
+    ========================================== -->
+    <script>
+        function loadProyekSaya() {
+            fetch('php/get_proyek_owner.php')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('proyekSaya');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="color:#64748B;">Belum ada proyek yang dibuat.</p>';
+                        return;
+                    }
+                    let html = '';
+                    data.forEach(proyek => {
+                        let statusClass = 'status-open';
+                        let statusText = 'Open';
+                        if (proyek.status === 'in_progress') {
+                            statusClass = 'status-progress';
+                            statusText = 'In Progress';
+                        } else if (proyek.status === 'completed') {
+                            statusClass = 'status-completed';
+                            statusText = 'Selesai';
+                        }
+                        html += `
+                            <div class="proyek-card">
+                                <h3>${proyek.judul}</h3>
+                                <span class="kategori">${proyek.kategori}</span>
+                                <div class="budget">Rp ${parseInt(proyek.budget).toLocaleString('id-ID')}</div>
+                                <div class="deadline">📅 Deadline: ${proyek.deadline}</div>
+                                <span class="status ${statusClass}">${statusText}</span>
+                                <div class="actions">
+                                    <a href="detail_proyek.html?id=${proyek.id}" class="btn-primary" style="padding:6px 16px;font-size:13px;">Lihat Detail</a>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('proyekSaya').innerHTML = '<p style="color:#EF4444;">Gagal memuat proyek.</p>';
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProyekSaya();
+        });
+    </script>
+
+    <?php
+    // File: php/get_proyek_owner.php
+    // (akan dibuat di langkah selanjutnya)
+    ?>
+</body>
+</html>

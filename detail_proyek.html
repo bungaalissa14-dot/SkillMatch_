@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail Proyek - SkillMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .detail-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .detail-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.04);
+        }
+        .detail-card h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .detail-card .meta {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin: 16px 0;
+            padding: 16px 0;
+            border-top: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+        }
+        .detail-card .meta-item {
+            font-size: 14px;
+            color: #64748B;
+        }
+        .detail-card .meta-item strong {
+            color: #0F172A;
+            display: block;
+            font-size: 16px;
+        }
+        .detail-card .deskripsi {
+            margin: 24px 0;
+            line-height: 1.8;
+        }
+        .detail-card .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #E2E8F0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-open {
+            background: #DCFCE7;
+            color: #16A34A;
+        }
+        .status-progress {
+            background: #FEF3C7;
+            color: #D97706;
+        }
+        .status-completed {
+            background: #DBEAFE;
+            color: #2563EB;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo">🚀 SkillMatch</a>
+            <div class="nav-links">
+                <a href="proyek.html">📋 Proyek</a>
+                <a href="login.html" class="btn-outline">🔐 Masuk</a>
+                <a href="register.html" class="btn-primary">📝 Daftar</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== DETAIL PROYEK ===== -->
+    <div class="detail-container">
+        <div class="detail-card" id="detailProyek">
+            <p style="color:#64748B;">⏳ Memuat detail proyek...</p>
+        </div>
+    </div>
+
+    <!-- ==========================================
+    SCRIPT LOAD DETAIL PROYEK
+    ========================================== -->
+    <script>
+        function loadDetailProyek() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+
+            if (!id) {
+                document.getElementById('detailProyek').innerHTML = '<p style="color:#EF4444;">❌ ID proyek tidak ditemukan.</p>';
+                return;
+            }
+
+            fetch('php/get_detail_proyek.php?id=' + id)
+                .then(function(response) {
+                    if (!response.ok) {
+                        throw new Error('HTTP error ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(function(data) {
+                    console.log('Data proyek:', data);
+                    
+                    if (data.error) {
+                        document.getElementById('detailProyek').innerHTML = '<p style="color:#EF4444;">❌ ' + data.error + '</p>';
+                        return;
+                    }
+
+                    let statusClass = 'status-open';
+                    let statusText = 'Open';
+                    if (data.status === 'in_progress') {
+                        statusClass = 'status-progress';
+                        statusText = 'In Progress';
+                    } else if (data.status === 'completed') {
+                        statusClass = 'status-completed';
+                        statusText = 'Selesai';
+                    }
+
+                    let html = `
+                        <h1>${data.judul}</h1>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                        <div class="meta">
+                            <div class="meta-item">
+                                📂 Kategori
+                                <strong>${data.kategori}</strong>
+                            </div>
+                            <div class="meta-item">
+                                💰 Budget
+                                <strong>Rp ${parseInt(data.budget).toLocaleString('id-ID')}</strong>
+                            </div>
+                            <div class="meta-item">
+                                📅 Deadline
+                                <strong>${data.deadline}</strong>
+                            </div>
+                            <div class="meta-item">
+                                👤 Pemilik
+                                <strong>${data.owner_name || 'Tidak diketahui'}</strong>
+                            </div>
+                        </div>
+                        <div class="deskripsi">
+                            <h3>📄 Deskripsi Proyek</h3>
+                            <p>${data.deskripsi}</p>
+                        </div>
+                        <div class="actions">
+                            <a href="login.html" class="btn-primary">🔐 Login untuk Lamar</a>
+                            <a href="proyek.html" class="btn-outline">← Kembali ke Daftar Proyek</a>
+                        </div>
+                    `;
+
+                    document.getElementById('detailProyek').innerHTML = html;
+                })
+                .catch(function(error) {
+                    console.error('Error detail:', error);
+                    document.getElementById('detailProyek').innerHTML = '<p style="color:#EF4444;">❌ Gagal memuat detail proyek.<br />Error: ' + error.message + '</p>';
+                });
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDetailProyek();
+        });
+    </script>
+
+</body>
+</html>

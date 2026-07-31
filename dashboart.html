@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Freelancer - SkillMatch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        .welcome-banner {
+            background: linear-gradient(135deg, #2563EB, #7C3AED);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+        }
+        .welcome-banner h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .welcome-banner p {
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        .proyek-rekomendasi {
+            margin-top: 32px;
+        }
+        .proyek-rekomendasi h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        .match-badge {
+            display: inline-block;
+            background: #DCFCE7;
+            color: #16A34A;
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <?php
+    // ===== CEK SESSION =====
+    session_start();
+    if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'freelancer') {
+        header("Location: login.html");
+        exit;
+    }
+    $user_name = $_SESSION['user_name'] ?? 'Freelancer';
+    $user_skill = $_SESSION['skill'] ?? '-';
+    $user_rating = $_SESSION['rating'] ?? 0;
+    ?>
+
+    <!-- ==========================================
+    DASHBOARD LAYOUT
+    ========================================== -->
+    <div class="dashboard-container">
+
+        <!-- ===== SIDEBAR ===== -->
+        <div class="sidebar">
+            <h3>Menu</h3>
+            <a href="dashboard.html" class="active">🏠 Dashboard</a>
+            <a href="proyek.html">📋 Cari Proyek</a>
+            <a href="transaksi.html">💰 Transaksi</a>
+            <a href="ulasan.html">⭐ Ulasan</a>
+            <a href="php/logout.php" style="color:#EF4444;margin-top:20px;border-top:1px solid #E2E8F0;padding-top:16px;">🚪 Logout</a>
+        </div>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <div class="main-content">
+
+            <!-- ===== WELCOME BANNER ===== -->
+            <div class="welcome-banner">
+                <h1>👋 Selamat datang, <?php echo htmlspecialchars($user_name); ?>!</h1>
+                <p>Skill: <?php echo htmlspecialchars($user_skill); ?> | ⭐ Rating: <?php echo $user_rating; ?></p>
+            </div>
+
+            <!-- ===== STATISTIK ===== -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number" id="proyekAktif">2</div>
+                    <div class="label">📋 Proyek Aktif</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="proyekSelesai">5</div>
+                    <div class="label">✅ Proyek Selesai</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number"><?php echo $user_rating; ?></div>
+                    <div class="label">⭐ Rating</div>
+                </div>
+            </div>
+
+            <!-- ===== REKOMENDASI PROYEK ===== -->
+            <div class="proyek-rekomendasi">
+                <h2>🤖 Rekomendasi Proyek untukmu</h2>
+                <div class="proyek-grid" id="rekomendasiProyek">
+                    <!-- Akan diisi oleh JavaScript -->
+                    <p style="color:#64748B;">Memuat rekomendasi...</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==========================================
+    SCRIPT UNTUK LOAD DATA DARI DATABASE
+    ========================================== -->
+    <script>
+        // Fungsi untuk mengambil data proyek dari database via AJAX
+        function loadRekomendasiProyek() {
+            fetch('php/get_proyek_rekomendasi.php')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('rekomendasiProyek');
+                    if (data.length === 0) {
+                        container.innerHTML = '<p style="color:#64748B;">Belum ada proyek yang cocok untukmu.</p>';
+                        return;
+                    }
+                    let html = '';
+                    data.forEach(proyek => {
+                        html += `
+                            <div class="proyek-card">
+                                <h3>${proyek.judul}</h3>
+                                <span class="kategori">${proyek.kategori}</span>
+                                <div class="budget">Rp ${parseInt(proyek.budget).toLocaleString('id-ID')}</div>
+                                <div class="deadline">📅 Deadline: ${proyek.deadline}</div>
+                                <span class="match-badge">${proyek.match_score}% Cocok</span>
+                                <div class="actions">
+                                    <a href="detail_proyek.html?id=${proyek.id}" class="btn-primary" style="padding:6px 16px;font-size:13px;">Lihat Detail</a>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('rekomendasiProyek').innerHTML = '<p style="color:#EF4444;">Gagal memuat rekomendasi.</p>';
+                });
+        }
+
+        // Jalankan saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRekomendasiProyek();
+        });
+    </script>
+
+    <!-- ===== PHP SCRIPT UNTUK GET REKOMENDASI ===== -->
+    <?php
+    // File: php/get_proyek_rekomendasi.php
+    // (akan dibuat di langkah selanjutnya)
+    ?>
+</body>
+</html>
